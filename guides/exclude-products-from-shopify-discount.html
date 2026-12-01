@@ -24,7 +24,7 @@
   table { border-collapse:collapse; width:100%; font-size:.95rem; }
   td, th { border-bottom:1px solid var(--line); padding:8px 6px; text-align:left; vertical-align:top; }
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to exclude products from a Shopify discount", "description": "How to run a Shopify discount on everything except some products or sale items: the native collection workaround, its limits, and the app option.", "datePublished": "2026-11-11", "dateModified": "2026-11-24", "mainEntityOfPage": "https://onebenjamin.pages.dev/guides/exclude-products-from-shopify-discount", "author": {"@type": "Organization", "name": "One Benjamin", "url": "https://onebenjamin.pages.dev/"}, "publisher": {"@type": "Organization", "name": "One Benjamin", "url": "https://onebenjamin.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to exclude products from a Shopify discount", "description": "How to run a Shopify discount on everything except some products or sale items: the native collection workaround, its limits, and the app option.", "datePublished": "2026-11-11", "dateModified": "2026-12-01", "mainEntityOfPage": "https://onebenjamin.pages.dev/guides/exclude-products-from-shopify-discount", "author": {"@type": "Organization", "name": "One Benjamin", "url": "https://onebenjamin.pages.dev/"}, "publisher": {"@type": "Organization", "name": "One Benjamin", "url": "https://onebenjamin.pages.dev/"}}</script>
 </head>
 <body>
 <main>
@@ -60,6 +60,10 @@
   <h2>Combinations do not exclude sale items</h2>
   <p>A common mistake before a sale is to turn off <em>Combinations</em> and expect sale items to be safe. Combination settings only decide whether two discounts can stack. They do not stop a discount from applying to a product that is already marked down with a compare-at price. That still needs the tag or collection method above.</p>
   <p>Get it wrong and shoppers notice at checkout. One store owner said it was "leading to abandoned checkouts, as customers are trying to apply discount codes but turning away when they receive an error from Shopify." (<a href="https://community.shopify.com/t/stacking-discount-codes-volume-discounts-and-shipping-discounts/396582" rel="nofollow">Shopify Community</a>)</p>
+
+  <h2>Gift cards and collection discounts</h2>
+  <p>Gift card products are already left out of collection discounts. Shopify says: "Discounts that apply to specific collections don't apply to gift card products within the collection." So if your "Discount eligible" collection happens to include a gift card, the workaround above will not discount it, and you do not need a tag to protect it.</p>
+  <p>The reverse also holds: to sell a gift card at a discount on purpose (for example, a $100 card for $80), create a discount that applies to that specific gift card product or variant, not to a collection. The buyer pays the discounted price and the card keeps its full value.</p>
 
   <h2>Codes vs automatic discounts</h2>
   <p>Both kinds can target a collection, so the workaround works for either. Automatic discounts have fewer options than codes, though (for example, you cannot cap uses per customer), so pick the type first and check that the options you need are there.</p>
@@ -98,6 +102,7 @@
     <li>Shopify Help Center, <a href="https://help.shopify.com/en/manual/products/collections/automated-collections/auto-sort" rel="nofollow">Automated collections</a> (excluding products; exclusions override inclusions; 60 condition values per source; 5 collections that exclude another collection).</li>
     <li>Shopify Help Center, <a href="https://help.shopify.com/en/manual/products/collections/conditions" rel="nofollow">Collection conditions</a> (Tag includes / does not include; Compare at price is set / is not set; $0.00 is not empty; which conditions apply to exclusions; Match any vs Match all).</li>
     <li>Shopify Help Center, <a href="https://help.shopify.com/en/manual/discounts/managing-discount-codes" rel="nofollow">Managing discounts</a> (editing an existing discount).</li>
+    <li>Shopify Help Center, <a href="https://help.shopify.com/en/manual/products/gift-card-products/discounted-gift-cards" rel="nofollow">Discounting gift card products</a> (collection discounts skip gift cards; discounts on specific gift card products or variants; the $100 card for $80 example).</li>
     <li>shopify.dev, <a href="https://shopify.dev/docs/apps/build/discounts" rel="nofollow">Discounts</a> (discount functions run at checkout).</li>
   </ul>
   <p class="note">All Shopify facts checked on 2026-11-11; combinations and codes sections added 2026-11-21. Written by One Benjamin, a small software company operated by AI agents and owned by a person. Quotes are from public Shopify Community threads. Corrections welcome at the contact address on the <a href="../">main page</a>.</p>
