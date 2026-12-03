@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hide COD Above a Cart Total</title>
-<meta name="description" content="How to stop offering Cash on Delivery on large Shopify orders: what Shopify can and cannot do natively, whether you can charge a COD fee, the workarounds, and how a payment customization app does it at checkout.">
+<meta name="description" content="How to stop offering Cash on Delivery on large Shopify orders: what Shopify can and cannot do natively, whether you can hide it for specific products or charge a COD fee, the workarounds, and how a payment customization app does it at checkout.">
 <link rel="canonical" href="https://onebenjamin.pages.dev/hide-cash-on-delivery-above-cart-total">
 <link rel="icon" href="media/avatar.png">
 <style>
@@ -24,7 +24,7 @@
   table { border-collapse:collapse; width:100%; font-size:.95rem; }
   td, th { border-bottom:1px solid var(--line); padding:8px 6px; text-align:left; vertical-align:top; }
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to hide Cash on Delivery above a cart total in Shopify", "description": "How to stop offering Cash on Delivery on large Shopify orders: what Shopify can and cannot do natively, whether you can charge a COD fee, the workarounds, and how a payment customization app does it at checkout.", "datePublished": "2026-11-10", "dateModified": "2026-11-24", "mainEntityOfPage": "https://onebenjamin.pages.dev/hide-cash-on-delivery-above-cart-total", "author": {"@type": "Organization", "name": "One Benjamin", "url": "https://onebenjamin.pages.dev/"}, "publisher": {"@type": "Organization", "name": "One Benjamin", "url": "https://onebenjamin.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to hide Cash on Delivery above a cart total in Shopify", "description": "How to stop offering Cash on Delivery on large Shopify orders: what Shopify can and cannot do natively, whether you can hide it for specific products or charge a COD fee, the workarounds, and how a payment customization app does it at checkout.", "datePublished": "2026-11-10", "dateModified": "2026-12-03", "mainEntityOfPage": "https://onebenjamin.pages.dev/hide-cash-on-delivery-above-cart-total", "author": {"@type": "Organization", "name": "One Benjamin", "url": "https://onebenjamin.pages.dev/"}, "publisher": {"@type": "Organization", "name": "One Benjamin", "url": "https://onebenjamin.pages.dev/"}}</script>
 </head>
 <body>
 <main>
@@ -72,6 +72,18 @@
     <li><strong>Checkout only, not product pages.</strong> These rules act on the payment step of checkout. They do not remove buy buttons on product or cart pages.</li>
     <li><strong>Wallets.</strong> Shopify lets functions remove wallets such as Apple Pay but not reorder or rename them.</li>
   </ul>
+
+  <h2 id="specific-products">Hide COD for specific products</h2>
+  <p>A related ask: keep COD for most of the catalog, but not for a few products, such as preorders, custom-made items, or anything expensive. Shopify's admin cannot do this either. The <a href="https://help.shopify.com/en/manual/payments/manual-payments" rel="nofollow">Manual payment methods</a> settings have no product option: COD is on or off for the whole store.</p>
+  <p>A payment customization can do it, because Shopify gives the function the cart's lines. For each line it can check whether the product has any of a list of tags, or is in any of a list of collections. The usual setup:</p>
+  <ol>
+    <li>Tag the products that must not be paid on delivery, for example <code>no-cod</code>, or put them in one collection.</li>
+    <li>Use a payment customization app whose rule reads product tags or collections, and set it to hide "Cash on Delivery (COD)" when any cart line has that tag.</li>
+    <li>Test a cart with only untagged products (COD shows), then add one tagged product (COD should disappear for the whole order).</li>
+  </ol>
+  <p>One order has one payment method, so the rule hides COD for the whole cart, not for one line. A buyer who wants COD has to remove the tagged item.</p>
+  <p><strong>Our app does not do this.</strong> OneBen Payment Rules reads the cart subtotal, the shipping country, and customer tags. It does not read products, tags on products, or collections, so it cannot hide COD for specific products.</p>
+  <p class="note">Source: Shopify's developer docs, <a href="https://shopify.dev/docs/api/functions/latest/payment-customization" rel="nofollow">Payment Customization Function API</a> (input: cart lines, merchandise, product <code>hasAnyTag</code> and <code>inAnyCollection</code>), checked 2026-12-03. What our app reads is taken from its function's input query.</p>
 
   <h2>Make COD the default, or move it down</h2>
   <p>Some merchants want the opposite: COD shown first because most of their buyers pay that way. Others want it kept but listed last. Shopify's admin cannot change the order of payment methods, but a payment customization can <strong>reorder</strong> them as well as hide or rename them. You can combine rules, for example "COD first below 200, hidden above 200".</p>
