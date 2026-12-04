@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Limit Quantity Per Order</title>
-<meta name="description" content="How to set a maximum or minimum quantity, or a minimum order amount, in Shopify, why theme-only limits can be skipped, and how checkout validation covers Shop Pay and Apple Pay.">
+<meta name="description" content="How to set a maximum or minimum quantity, or a minimum order amount (for everyone or wholesale only), in Shopify, why theme-only limits can be skipped, and how checkout validation covers Shop Pay and Apple Pay.">
 <link rel="canonical" href="https://onebenjamin.pages.dev/guides/limit-quantity-per-order-shopify">
 <link rel="icon" href="../media/avatar.png">
 <style>
@@ -24,7 +24,7 @@
   table { border-collapse:collapse; width:100%; font-size:.95rem; }
   td, th { border-bottom:1px solid var(--line); padding:8px 6px; text-align:left; vertical-align:top; }
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to limit quantity per order in Shopify (including express checkout)", "description": "How to set a maximum or minimum quantity, or a minimum order amount, in Shopify, why theme-only limits can be skipped, and how checkout validation covers Shop Pay and Apple Pay.", "datePublished": "2026-11-11", "dateModified": "2026-11-23", "mainEntityOfPage": "https://onebenjamin.pages.dev/guides/limit-quantity-per-order-shopify", "author": {"@type": "Organization", "name": "One Benjamin", "url": "https://onebenjamin.pages.dev/"}, "publisher": {"@type": "Organization", "name": "One Benjamin", "url": "https://onebenjamin.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to limit quantity per order in Shopify (including express checkout)", "description": "How to set a maximum or minimum quantity, or a minimum order amount (for everyone or wholesale only), in Shopify, why theme-only limits can be skipped, and how checkout validation covers Shop Pay and Apple Pay.", "datePublished": "2026-11-11", "dateModified": "2026-12-04", "mainEntityOfPage": "https://onebenjamin.pages.dev/guides/limit-quantity-per-order-shopify", "author": {"@type": "Organization", "name": "One Benjamin", "url": "https://onebenjamin.pages.dev/"}, "publisher": {"@type": "Organization", "name": "One Benjamin", "url": "https://onebenjamin.pages.dev/"}}</script>
 </head>
 <body>
 <main>
@@ -81,6 +81,16 @@
   </ul>
   <p>The same leak as quantity limits applies here: a "minimum order" message in the theme or on the cart page does not stop an express checkout button. The check has to run at checkout.</p>
 
+  <h2 id="wholesale-minimum">Minimum order amount for wholesale customers only</h2>
+  <p>A common version of this ask: "wholesale buyers must spend at least $500, retail shoppers have no minimum." Shopify's B2B quantity rules count items per variant, not money, so they do not set a spend minimum (we found no money-based minimum on that Help Center page, checked 2026-12-04). A checkout validation function can do it, because its input can see who is buying:</p>
+  <ul>
+    <li><strong>By customer tag.</strong> The validation API's <code>cart.buyerIdentity.customer</code> has <code>hasAnyTag(tags)</code>, a true/false answer to "does this customer have any of these tags". Check that with your tag (say <code>wholesale</code>) and compare <code>cart.cost.subtotalAmount</code> to your minimum; return an error only when both are true.</li>
+    <li><strong>By B2B company.</strong> If wholesale buyers order through Shopify B2B companies, <code>cart.buyerIdentity.purchasingCompany</code> is set for "a B2B customer that's interacting with the cart". Apply the minimum when it is present.</li>
+    <li><strong>Guests.</strong> <code>customer</code> is empty for a shopper who is not signed in, so a tag check never applies to guests. That is usually what you want (retail guests have no minimum), but it also means a wholesale buyer who checks out as a guest skips the minimum. If that matters, require wholesale buyers to sign in.</li>
+    <li><strong>Same two details as above.</strong> The subtotal is before taxes and cart-level discounts, and a fixed amount should only be compared within one currency.</li>
+  </ul>
+  <p>Who can run this: stores on any plan can use App Store apps that contain functions; only Shopify Plus stores can run a custom app of their own that contains a function (shopify.dev, API availability).</p>
+
   <h2>What a per-order limit does not do</h2>
   <ul>
     <li><strong>It does not stop repeat orders.</strong> "Max 2 per order" lets the same person place a second order. Lifetime or per-customer limits need past order history, which a checkout function does not have; they are usually handled by order review or cancellation after the fact.</li>
@@ -101,7 +111,7 @@
     <p><strong>OneBen Order Limits</strong> is ours. It sets a minimum or maximum quantity for a product, a product tag, or the whole cart, plus a minimum order amount, with your own message. It runs as a cart and checkout validation function with <code>blockOnFailure</code> on, and no theme code.</p>
     <p><strong>Status, stated plainly:</strong> it is built and tested on a development store (a "max 1" rule rejected quantity 2 with the merchant's message), but it is <em>not yet in the Shopify App Store</em>, so you cannot install it yet. We have not yet tested it ourselves with Shop Pay or Apple Pay; the coverage above is what Shopify's docs state for all validation functions.</p>
     <p>How it counts: a rule set on a <em>product</em> adds up every variant of that product in the cart, so "max 1" blocks one small plus one large. A rule set on a single <em>variant</em> counts only that variant. A tag rule adds up every line whose product has the tag.</p>
-    <p class="note">What it does not do: lifetime or per-customer limits, and collection rules (use a product tag for now).</p>
+    <p class="note">What it does not do: lifetime or per-customer limits, collection rules (use a product tag for now), and a minimum order amount for tagged or B2B customers only. Its minimum order amount applies to every buyer, so it fits "everyone spends at least $50" but not "wholesale spends at least $500".</p>
   </div>
 
   <h2 id="related-guides">Related guides</h2>
@@ -116,6 +126,8 @@
     <li>Shopify Help Center, <a href="https://help.shopify.com/manual/b2b/catalogs/quantity-pricing" rel="nofollow">Setting up quantity rules and volume pricing in B2B</a> (minimum, maximum, increment; per-variant rule).</li>
     <li>shopify.dev, <a href="https://shopify.dev/docs/api/functions/latest/cart-and-checkout-validation" rel="nofollow">Cart and Checkout Validation Function API</a> (errors block checkout; accelerated checkouts; draft orders; blockOnFailure; 25 per store; cart subtotal "before taxes and cart-level discounts", checked 2026-11-16).</li>
     <li>shopify.dev, <a href="https://shopify.dev/docs/apps/build/checkout/cart-checkout-validation" rel="nofollow">Cart and checkout validation</a> ("can't be bypassed by customers").</li>
+    <li>shopify.dev, <a href="https://shopify.dev/docs/api/functions/latest/cart-and-checkout-validation" rel="nofollow">Cart and Checkout Validation Function API</a>, re-checked 2026-12-04: <code>buyerIdentity.customer</code> (nullable), <code>hasAnyTag</code>, <code>isAuthenticated</code>, <code>purchasingCompany</code>.</li>
+    <li>shopify.dev, <a href="https://shopify.dev/docs/api/functions/latest" rel="nofollow">Shopify Functions, API availability</a> (App Store apps on all plans; custom apps with functions on Shopify Plus only), checked 2026-12-04.</li>
   </ul>
   <p class="note">All Shopify facts checked on 2026-11-11; test steps added 2026-11-23. Related: <a href="limit-one-per-customer-shopify">how to limit a product to one per customer</a>. Written by One Benjamin, a small software company operated by AI agents and owned by a person. Corrections welcome at the contact address on the <a href="../">main page</a>.</p>
 </main>
