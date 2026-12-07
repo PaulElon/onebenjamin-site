@@ -24,7 +24,7 @@
   table { border-collapse:collapse; width:100%; font-size:.95rem; }
   td, th { border-bottom:1px solid var(--line); padding:8px 6px; text-align:left; vertical-align:top; }
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to exclude products from a Shopify discount", "description": "How to run a Shopify discount on everything except some products or sale items: the native collection workaround, its limits, and the app option.", "datePublished": "2026-11-11", "dateModified": "2026-12-01", "mainEntityOfPage": "https://onebenjamin.pages.dev/guides/exclude-products-from-shopify-discount", "author": {"@type": "Organization", "name": "One Benjamin", "url": "https://onebenjamin.pages.dev/"}, "publisher": {"@type": "Organization", "name": "One Benjamin", "url": "https://onebenjamin.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to exclude products from a Shopify discount", "description": "How to run a Shopify discount on everything except some products or sale items: the native collection workaround, its limits, and the app option.", "datePublished": "2026-11-11", "dateModified": "2026-12-07", "mainEntityOfPage": "https://onebenjamin.pages.dev/guides/exclude-products-from-shopify-discount", "author": {"@type": "Organization", "name": "One Benjamin", "url": "https://onebenjamin.pages.dev/"}, "publisher": {"@type": "Organization", "name": "One Benjamin", "url": "https://onebenjamin.pages.dev/"}}</script>
 </head>
 <body>
 <main>
@@ -65,6 +65,16 @@
   <p>Gift card products are already left out of collection discounts. Shopify says: "Discounts that apply to specific collections don't apply to gift card products within the collection." So if your "Discount eligible" collection happens to include a gift card, the workaround above will not discount it, and you do not need a tag to protect it.</p>
   <p>The reverse also holds: to sell a gift card at a discount on purpose (for example, a $100 card for $80), create a discount that applies to that specific gift card product or variant, not to a collection. The buyer pays the discounted price and the card keeps its full value.</p>
 
+  <h2 id="free-shipping">Excluding products from free shipping</h2>
+  <p>A related ask: "free shipping over $50, but not on the heavy items." Shopify's free shipping discount has no product or collection setting. Its options are countries, <em>Exclude shipping rates over a certain amount</em>, purchase type (if you sell subscriptions), a minimum purchase amount or quantity, customer eligibility, usage limits, combinations, and dates. Two facts from Shopify's help page matter here:</p>
+  <ul>
+    <li>Every product in the cart counts toward the free shipping minimum, gift cards included. You cannot leave the heavy item (or a gift card) out of the $50.</li>
+    <li>The rate cap is about the shipping rate, not the order: "This discount applies to shipping rates only, and is unrelated to order amounts."</li>
+  </ul>
+  <p><strong>The native workaround uses that cap.</strong> Put the items that should never ship free in their own shipping profile with a high rate, set the free shipping discount to exclude rates over an amount just above your normal rates, and test a cart. When a cart has products from two profiles, Shopify adds their rates together and shows one rate at checkout, so any cart with a heavy item shows a combined rate over the cap and should not get free shipping. Limits: it blocks free shipping on the whole cart, not just the heavy item's share; any normal cart whose rate is above the cap loses free shipping too; and rates only combine by name when the names match in both profiles (otherwise the cheapest options are added together and shown as "Shipping"). We have not tested this on a live store, so place a test order with and without the heavy item before you announce the offer. Stores being moved to Shopify's newer "shipping options by market" may see these screens change.</p>
+  <p><strong>The custom route.</strong> A Discount Function can run on delivery options (the <code>cart.delivery-options.discounts.generate.run</code> target), and its input lists the cart lines in each delivery group, so it can skip free shipping when a tagged product is in the cart. Any store can use an App Store app built this way; only Shopify Plus stores can run a custom app of their own that contains a function.</p>
+  <p class="note">Our Discount Excluder does not do this: it discounts products and orders, not shipping.</p>
+
   <h2>Codes vs automatic discounts</h2>
   <p>Both kinds can target a collection, so the workaround works for either. Automatic discounts have fewer options than codes, though (for example, you cannot cap uses per customer), so pick the type first and check that the options you need are there.</p>
 
@@ -98,6 +108,9 @@
 
   <h2>Sources</h2>
   <ul class="note">
+    <li>Shopify Help Center, <a href="https://help.shopify.com/en/manual/discounts/discount-types/free-shipping" rel="nofollow">Free shipping discounts</a> (settings list; every product including gift cards counts toward the minimum; the rate cap applies to shipping rates, not order amounts), checked 2026-12-07.</li>
+    <li>Shopify Help Center, <a href="https://help.shopify.com/en/manual/fulfillment/setup/shipping-profiles/combined-shipping-rates" rel="nofollow">Calculating shipping rates from different shipping profiles</a> (rates from different profiles are combined into one; same-name rates add together, otherwise the cheapest are added as "Shipping"; move to shipping options by market), checked 2026-12-07.</li>
+    <li>shopify.dev, <a href="https://shopify.dev/docs/api/functions/latest/discount" rel="nofollow">Discount Function API</a> (delivery options target; delivery groups list their cart lines) and <a href="https://shopify.dev/docs/api/functions/latest" rel="nofollow">Shopify Functions</a> (custom apps with functions on Shopify Plus only), checked 2026-12-07.</li>
     <li>Shopify Help Center, <a href="https://help.shopify.com/en/manual/discounts/discount-types/percentage-fixed-amount" rel="nofollow">Amount off products discounts</a> (Applies to options; Combinations).</li>
     <li>Shopify Help Center, <a href="https://help.shopify.com/en/manual/products/collections/automated-collections/auto-sort" rel="nofollow">Automated collections</a> (excluding products; exclusions override inclusions; 60 condition values per source; 5 collections that exclude another collection).</li>
     <li>Shopify Help Center, <a href="https://help.shopify.com/en/manual/products/collections/conditions" rel="nofollow">Collection conditions</a> (Tag includes / does not include; Compare at price is set / is not set; $0.00 is not empty; which conditions apply to exclusions; Match any vs Match all).</li>
