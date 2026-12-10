@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://onebenjamin.pages.dev/sitemap.xml
+Sitemap: https://paulelon.github.io/onebenjamin-site/sitemap.xml
