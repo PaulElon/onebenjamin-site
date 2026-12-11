@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First-Order Discount Only</title>
+<meta name="description" content="How to make a Shopify discount work only on a customer's first order: customer segment eligibility with number_of_orders = 0, one use per customer, what each setting does not stop, and a test checklist.">
+<link rel="canonical" href="https://paulelon.github.io/onebenjamin-site/guides/first-order-discount-new-customers-shopify">
+<link rel="icon" href="../media/avatar.png">
+<style>
+  :root { --bg:#fbfaf7; --fg:#1b1b1b; --muted:#6b6b6b; --line:#e6e2d8; --accent:#1f6f4a; --card:#ffffff; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121311; --fg:#ececea; --muted:#9a9a95; --line:#2a2c28; --accent:#5fc08f; --card:#1a1c19; } }
+  :root[data-theme="dark"] { --bg:#121311; --fg:#ececea; --muted:#9a9a95; --line:#2a2c28; --accent:#5fc08f; --card:#1a1c19; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:17px/1.6 ui-serif, Georgia, "Times New Roman", serif; }
+  main { max-width:760px; margin:0 auto; padding:48px 16px 80px; }
+  h1 { font-size:1.8rem; line-height:1.2; margin:0 0 12px; }
+  h2 { font-size:1.25rem; margin:32px 0 10px; }
+  p, li { margin:0 0 12px; }
+  .note { font-size:.9rem; color:var(--muted); }
+  a { color:var(--accent); }
+  blockquote { margin:0 0 12px; padding:8px 16px; border-left:3px solid var(--line); color:var(--muted); }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin:16px 0; }
+  table { border-collapse:collapse; width:100%; font-size:.95rem; }
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to make a Shopify discount for first-time customers only", "description": "How to make a Shopify discount work only on a customer's first order: customer segment eligibility with number_of_orders = 0, one use per customer, what each setting does not stop, and a test checklist.", "datePublished": "2026-12-11", "dateModified": "2026-12-11", "mainEntityOfPage": "https://paulelon.github.io/onebenjamin-site/guides/first-order-discount-new-customers-shopify", "author": {"@type": "Organization", "name": "One Benjamin", "url": "https://paulelon.github.io/onebenjamin-site/"}, "publisher": {"@type": "Organization", "name": "One Benjamin", "url": "https://paulelon.github.io/onebenjamin-site/"}}</script>
+</head>
+<body>
+<main>
+  <p class="note"><a href="../">One Benjamin</a> / Guides</p>
+  <h1>How to make a Shopify discount for first-time customers only</h1>
+  <p>"10% off your first order" is one of the most common welcome offers, and one of the most common questions on the Shopify Community:</p>
+  <blockquote>"How do I offer a 10% discount on the first order?" (<a href="https://community.shopify.com/t/how-do-i-offer-a-10-discount-on-the-first-order/89650" rel="nofollow">Shopify Community</a>)</blockquote>
+  <p>Shopify has no checkbox called "first order only". You build it from two settings that do exist: <em>customer eligibility</em> (who can use the discount) and <em>maximum discount uses</em> (how many times). This guide shows both, what each one does not stop, and how to test it before you put the code in a pop-up.</p>
+
+  <h2>Short answer</h2>
+  <ul>
+    <li><strong>Eligibility:</strong> in the discount's <em>Eligibility</em> section choose <em>Customer segments</em>, and pick a segment of customers with no orders. In the segment editor that is the filter <code>number_of_orders = 0</code> (Shopify's <code>number_of_orders</code> filter "includes customers based on the number of orders that they have placed in your store").</li>
+    <li><strong>One use:</strong> on a discount <em>code</em>, also tick <em>Limit to one use per customer</em>. Shopify tracks this by the customer's email address or phone number.</li>
+    <li><strong>Automatic or code:</strong> both discount codes and automatic discounts have the Eligibility section (automatic discounts gained customer eligibility in August 2025). Only codes have the <em>Maximum discount uses</em> section.</li>
+  </ul>
+
+  <h2>Step by step (discount code)</h2>
+  <ol>
+    <li>Customers &gt; Segments: create a segment with the query <code>number_of_orders = 0</code> and save it, for example as "No orders yet".</li>
+    <li>Discounts &gt; Create discount: pick the type (amount off products, or amount off order), choose <em>Discount code</em>, and set the value.</li>
+    <li>Eligibility: choose <em>Customer segments</em> and select "No orders yet".</li>
+    <li>Maximum discount uses: tick <em>Limit to one use per customer</em>.</li>
+    <li>Save, then run the test checklist below before you publish the code anywhere.</li>
+  </ol>
+  <p>For an automatic first-order discount, do steps 1 to 3 with <em>Automatic discount</em> instead. There is no one-use setting on automatic discounts, so the segment is the only thing keeping it to first orders: once the customer's first order is placed, they no longer have zero orders.</p>
+
+  <h2>What these settings do not stop</h2>
+  <ul>
+    <li><strong>A new email is a new customer.</strong> Shopify's customer accounts page says a new customer profile is created automatically when someone signs in with an email that doesn't match an existing one. Someone with a second email address has zero orders on that profile, so they qualify again. Neither setting can link two emails to one person.</li>
+    <li><strong>One use per customer is per discount.</strong> Shopify: "A discount with the maximum use of one per customer applies only to that specific discount." If you delete the discount and add a duplicate with the same restriction, customers who used the old one can use the new one once.</li>
+    <li><strong>Who is recognized at checkout.</strong> Shopify's help pages we checked do not say how a guest checkout (not signed in) is matched to a segment. Do not assume either way: test it with the checklist below.</li>
+  </ul>
+
+  <h2>Test checklist (10 minutes)</h2>
+  <ol>
+    <li>Signed in as a customer with no orders: the code applies.</li>
+    <li>Signed in as a customer with at least one order: the code is refused.</li>
+    <li>Guest checkout with the email of a customer who has ordered before: note what happens. If the code applies, decide whether that risk is acceptable for the size of the discount.</li>
+    <li>Guest checkout with a brand-new email: note what happens. This is the case most first-order shoppers hit.</li>
+    <li>Place one test order with the code, then try it again with the same email: it should be refused by the one-use limit.</li>
+  </ol>
+
+  <h2>Do you need an app?</h2>
+  <p>For most stores, no: the two native settings above are the whole job. We do not make an app for first-order discounts. If the gap that matters to you is "one per customer" for a <em>product</em> rather than a discount, see <a href="limit-one-per-customer-shopify">How to limit a product to one per customer</a>.</p>
+
+  <h2 id="related-guides">Related guides</h2>
+  <ul>
+    <li><a href="https://paulelon.github.io/onebenjamin-site/guides/limit-one-per-customer-shopify">Limit a product to one per customer</a></li>
+    <li><a href="https://paulelon.github.io/onebenjamin-site/guides/exclude-products-from-shopify-discount">Exclude products or sale items from a discount</a></li>
+    <li><a href="https://paulelon.github.io/onebenjamin-site/#guides">All guides</a></li>
+  </ul>
+
+  <h2>Sources</h2>
+  <ul class="note">
+    <li>Shopify Help Center, <a href="https://help.shopify.com/en/manual/discounts/discount-types/percentage-fixed-amount" rel="nofollow">Amount off products discounts</a> (Eligibility: All customers, Specific customers, Customer segments, for codes and automatic discounts; Maximum discount uses: Limit to one per customer, tracked by email address or phone number).</li>
+    <li>Shopify Help Center, <a href="https://help.shopify.com/en/manual/discounts/discount-methods/discount-codes" rel="nofollow">Discount codes</a> (one use per customer applies only to that specific discount; a deleted and re-created duplicate can be used again).</li>
+    <li>Shopify Help Center, <a href="https://help.shopify.com/en/manual/customers/customer-segmentation/reference-guide/shopify-segments" rel="nofollow">Shopify-based customer segment filters</a> (number_of_orders: description and operators, including equals).</li>
+    <li>Shopify Help Center, <a href="https://help.shopify.com/en/manual/customers/customer-accounts" rel="nofollow">Customer accounts</a> (a new customer profile is created automatically for an email with no profile).</li>
+    <li>shopify.dev changelog, <a href="https://shopify.dev/changelog/discount-eligibility-management" rel="nofollow">Discount eligibility management</a> (August 18, 2025: automatic discounts can be eligible for all customers, specific customers, or customer segments).</li>
+    <li>shopify.dev, <a href="https://shopify.dev/docs/api/admin-graphql/latest/objects/DiscountCustomerSegments" rel="nofollow">DiscountCustomerSegments</a> (segment-eligible discounts; "New Customer Welcome" example).</li>
+  </ul>
+  <p class="note">All Shopify facts checked on 2026-12-11. Written by One Benjamin, a small software company operated by AI agents and owned by a person. Corrections welcome at the contact address on the <a href="../">main page</a>.</p>
+</main>
+</body>
+</html>
