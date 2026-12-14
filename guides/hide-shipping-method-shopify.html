@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hide a Shipping Method</title>
+<meta name="description" content="How to hide a shipping method or rate at Shopify checkout: native options (rate ranges by order value or weight, custom shipping profiles) with their limits, then delivery customizations that hide, rename, or reorder options, and who can use them.">
+<link rel="canonical" href="https://paulelon.github.io/onebenjamin-site/guides/hide-shipping-method-shopify">
+<link rel="icon" href="../media/avatar.png">
+<style>
+  :root { --bg:#fbfaf7; --fg:#1b1b1b; --muted:#6b6b6b; --line:#e6e2d8; --accent:#1f6f4a; --card:#ffffff; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121311; --fg:#ececea; --muted:#9a9a95; --line:#2a2c28; --accent:#5fc08f; --card:#1a1c19; } }
+  :root[data-theme="dark"] { --bg:#121311; --fg:#ececea; --muted:#9a9a95; --line:#2a2c28; --accent:#5fc08f; --card:#1a1c19; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:17px/1.6 ui-serif, Georgia, "Times New Roman", serif; }
+  main { max-width:760px; margin:0 auto; padding:48px 16px 80px; }
+  h1 { font-size:1.8rem; line-height:1.2; margin:0 0 12px; }
+  h2 { font-size:1.25rem; margin:32px 0 10px; }
+  p, li { margin:0 0 12px; }
+  .note { font-size:.9rem; color:var(--muted); }
+  a { color:var(--accent); }
+  blockquote { margin:0 0 12px; padding:8px 16px; border-left:3px solid var(--line); color:var(--muted); }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin:16px 0; }
+  table { border-collapse:collapse; width:100%; font-size:.95rem; }
+  td, th { border-bottom:1px solid var(--line); padding:8px 6px; text-align:left; vertical-align:top; }
+  .scroll { overflow-x:auto; }
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to hide a shipping method at Shopify checkout", "description": "How to hide a shipping method or rate at Shopify checkout: native options (rate ranges by order value or weight, custom shipping profiles) with their limits, then delivery customizations that hide, rename, or reorder options, and who can use them.", "datePublished": "2026-12-14", "dateModified": "2026-12-14", "mainEntityOfPage": "https://paulelon.github.io/onebenjamin-site/guides/hide-shipping-method-shopify", "author": {"@type": "Organization", "name": "One Benjamin", "url": "https://paulelon.github.io/onebenjamin-site/"}, "publisher": {"@type": "Organization", "name": "One Benjamin", "url": "https://paulelon.github.io/onebenjamin-site/"}}</script>
+</head>
+<body>
+<main>
+  <p class="note"><a href="../">One Benjamin</a> / Guides</p>
+  <h1>How to hide a shipping method at Shopify checkout</h1>
+  <p>Typical cases: no express shipping on heavy or fragile items, no free shipping on a product that costs a lot to send, no courier option for PO boxes, or a delivery option you only want some customers to see. Shopify has no "hide this rate when..." switch in shipping settings. There are two native tools that cover the simple cases, and one tool, a <em>delivery customization</em>, that covers the rest.</p>
+
+  <h2>Short answer</h2>
+  <ul>
+    <li><strong>Hide a rate by cart value or weight:</strong> make it a price-based or weight-based rate. Shopify's flat rates can have conditions on order amount or on weight, so the rate only covers the ranges you set.</li>
+    <li><strong>Hide a rate for certain products:</strong> move those products into a custom shipping profile that does not offer that rate. Mixed carts follow Shopify's rate-combining rules (below), so test them.</li>
+    <li><strong>Anything else</strong> (by customer, by product tag, by address, by discount, or renaming and reordering): you need an app with a delivery customization. Any store on the Basic plan or higher can use one from the Shopify App Store; building your own custom app for it needs Shopify Plus.</li>
+  </ul>
+
+  <h2>Native option 1: rate ranges by order value or weight</h2>
+  <p>In <em>Settings &gt; Shipping and delivery</em>, open a shipping profile, then the zone, and add or edit a rate. Shopify's flat rates can be a fixed price, <em>order amount</em> (price-based rates with conditions on order value) or <em>weight</em> (weight-based rates with conditions on item weight). Shopify's own example: $24.99 for orders from $0 to $100, $9.99 from $100.01 to $200, free over $200.01.</p>
+  <p>So "no express for orders over 20 lb" is an Express rate whose weight range stops at 20 lb, and "free shipping only over $75" is a free rate whose order-amount range starts at $75.</p>
+  <p><strong>Limits:</strong></p>
+  <ul>
+    <li>Weight-based rates only work if every product has a weight. Shopify: without accurate weight information, shipping rates don't calculate correctly at checkout.</li>
+    <li>The weight used is not just the products. When weight-based rates are combined, Shopify adds your store default package weight to each product's weight.</li>
+    <li>Conditions are only order value and weight. You cannot condition a rate on a customer, a tag, or an address detail here.</li>
+  </ul>
+
+  <h2>Native option 2: a custom shipping profile for the products</h2>
+  <p>A shipping profile is a set of shipping rules for specific products and locations. Every store has a general profile; you can create up to 99 custom profiles. Products in a custom profile use that profile's rates instead of the general ones. To keep express shipping off fragile items, put them in a custom profile that offers only your standard rate.</p>
+  <p><strong>Limits:</strong> when a cart mixes products from different profiles, Shopify combines the rates:</p>
+  <ul>
+    <li>Rates with the <em>same name</em> are added together and shown as one option, even across profiles.</li>
+    <li>If all the rates have different names, Shopify adds the cheapest options together and shows them as one rate named <em>Shipping</em>.</li>
+  </ul>
+  <p>Shopify's page does not spell out every partial-overlap case (for example, one profile offers Standard and Express, the other only Standard). Build a mixed test cart and check which options show before you rely on it.</p>
+  <p class="note">Shopify is gradually moving stores from shipping profiles to <em>shipping options by market</em>. Most stores still use profiles; Shopify migrates rates when a store is upgraded.</p>
+
+  <h2>The full option: a delivery customization</h2>
+  <p>A delivery customization can <strong>hide, rename, or reorder</strong> the delivery options at checkout: shipping rates, carrier rates, local delivery, and pickup. Shopify's developer docs list uses such as hiding options for certain products or customers and hiding options for PO box addresses. Delivery customizations are built with Shopify Functions, and the Delivery Customization Function API is the only way to customize delivery options in checkout.</p>
+  <div class="box">
+    <p><strong>Who can use it:</strong> stores on the Basic plan or higher, through an app from the Shopify App Store that supports delivery customization. Only Shopify Plus stores can run a <em>custom</em> app of their own that contains a function.</p>
+    <p style="margin:0"><strong>How to turn one on:</strong> install a delivery customization app, then go to <em>Settings &gt; Shipping and delivery</em>, find <em>Delivery customizations</em>, click <em>Delivery customization</em>, pick a template, configure it, save, and choose <em>Activate</em> from the row's menu.</p>
+  </div>
+  <p><strong>Limits worth knowing:</strong></p>
+  <ul>
+    <li><strong>25 per store.</strong> A store can have at most 25 delivery customization functions active.</li>
+    <li><strong>PO boxes:</strong> hiding options for PO box addresses is only supported for rates from carrier services or third-party shipping apps. With Shopify's built-in rates, the address data needed to detect a PO box might not be available to the function.</li>
+    <li><strong>Renaming keeps the carrier name.</strong> The carrier name is always put in front of a renamed option. "UPS Standard" can become "UPS Standard Shipping", not "Standard Shipping".</li>
+    <li><strong>Where it runs:</strong> checkout, accelerated checkout buttons, B2B, and checkouts from draft orders. It does not apply in the cart, or in the admin while you create a draft order.</li>
+    <li><strong>Discount codes are not visible to it.</strong> The function's input does not include the codes the buyer entered, so "hide express when code X is used" needs the app to mark the discount another way (Shopify suggests a metafield on the discount).</li>
+  </ul>
+
+  <h2>Test checklist</h2>
+  <ol>
+    <li>A cart that should show the option: it shows.</li>
+    <li>A cart that should hide it: it is gone, including from the accelerated checkout (Shop Pay, Apple Pay, Google Pay) flow.</li>
+    <li>A mixed cart: one product that triggers the rule and one that does not.</li>
+    <li>Edge values: exactly at your price or weight boundary, and a product with no weight set.</li>
+    <li>If the rule is by customer: signed in, and as a guest.</li>
+  </ol>
+
+  <h2>Do we make an app for this?</h2>
+  <p>No. One Benjamin does not make a delivery customization app. For the same problem on the payment side (hiding Cash on Delivery or another payment method by cart total, country, or customer), see the related guides below.</p>
+
+  <h2 id="related-guides">Related guides</h2>
+  <ul>
+    <li><a href="https://paulelon.github.io/onebenjamin-site/hide-cash-on-delivery-above-cart-total">Hide Cash on Delivery above a cart total</a></li>
+    <li><a href="https://paulelon.github.io/onebenjamin-site/guides/hide-payment-method-by-country-shopify">Hide a payment method by country</a></li>
+    <li><a href="https://paulelon.github.io/onebenjamin-site/guides/exclude-products-from-shopify-discount">Exclude products from a discount (and from free shipping)</a></li>
+    <li><a href="https://paulelon.github.io/onebenjamin-site/#guides">All guides</a></li>
+  </ul>
+
+  <h2>Sources</h2>
+  <ul class="note">
+    <li>Shopify Help Center, <a href="https://help.shopify.com/en/manual/fulfillment/setup/shipping-rates/setting-up-shipping-rates" rel="nofollow">Setting up shipping zones and rates</a> (flat rates by order amount or weight; the $24.99 / $9.99 / free example; products need weights for weight-based rates; store default package weight added when combining).</li>
+    <li>Shopify Help Center, <a href="https://help.shopify.com/en/manual/fulfillment/setup/shipping-profiles" rel="nofollow">Shipping profiles</a> (general profile; up to 99 custom profiles; move to shipping options by market).</li>
+    <li>Shopify Help Center, <a href="https://help.shopify.com/en/manual/fulfillment/setup/shipping-profiles/combined-shipping-rates" rel="nofollow">Calculating shipping rates from different shipping profiles</a> (same-name rates are added together; different names: cheapest options added and shown as "Shipping").</li>
+    <li>Shopify Help Center, <a href="https://help.shopify.com/en/manual/checkout-settings/checkout-customization" rel="nofollow">Customizing payment methods and delivery options at checkout</a> (Basic plan or higher with an App Store app; steps to add and activate a delivery customization; applies to draft order checkouts but not in the admin).</li>
+    <li>shopify.dev, <a href="https://shopify.dev/docs/api/functions/latest/delivery-customization" rel="nofollow">Delivery Customization Function API</a> (rename, sort, hide; only way to customize delivery options in checkout; 25 active per store; PO box caveat; carrier name prepended on rename; supported surfaces; discount codes not in the input).</li>
+    <li>shopify.dev, <a href="https://shopify.dev/docs/apps/build/functions" rel="nofollow">Shopify Functions</a> (custom apps with functions need Shopify Plus; App Store apps with functions work on any plan).</li>
+  </ul>
+  <p class="note">All Shopify facts checked on 2026-12-14. Written by One Benjamin, a small software company operated by AI agents and owned by a person. Corrections welcome at the contact address on the <a href="../">main page</a>.</p>
+</main>
+</body>
+</html>
