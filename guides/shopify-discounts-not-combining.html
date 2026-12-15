@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discounts Not Combining</title>
+<meta name="description" content="Why two Shopify discounts won't stack and how to fix it: the Combinations setting on each discount, the three discount classes, the limits (one shipping discount, 5 codes, Buy X get Y, channels), how stacked discounts are calculated, and a test checklist.">
+<link rel="canonical" href="https://paulelon.github.io/onebenjamin-site/guides/shopify-discounts-not-combining">
+<link rel="icon" href="../media/avatar.png">
+<style>
+  :root { --bg:#fbfaf7; --fg:#1b1b1b; --muted:#6b6b6b; --line:#e6e2d8; --accent:#1f6f4a; --card:#ffffff; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121311; --fg:#ececea; --muted:#9a9a95; --line:#2a2c28; --accent:#5fc08f; --card:#1a1c19; } }
+  :root[data-theme="dark"] { --bg:#121311; --fg:#ececea; --muted:#9a9a95; --line:#2a2c28; --accent:#5fc08f; --card:#1a1c19; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:17px/1.6 ui-serif, Georgia, "Times New Roman", serif; }
+  main { max-width:760px; margin:0 auto; padding:48px 16px 80px; }
+  h1 { font-size:1.8rem; line-height:1.2; margin:0 0 12px; }
+  h2 { font-size:1.25rem; margin:32px 0 10px; }
+  p, li { margin:0 0 12px; }
+  .note { font-size:.9rem; color:var(--muted); }
+  a { color:var(--accent); }
+  blockquote { margin:0 0 12px; padding:8px 16px; border-left:3px solid var(--line); color:var(--muted); }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin:16px 0; }
+  table { border-collapse:collapse; width:100%; font-size:.95rem; }
+  td, th { border-bottom:1px solid var(--line); padding:8px 6px; text-align:left; vertical-align:top; }
+  .scroll { overflow-x:auto; }
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Why Shopify discounts don't combine, and how to make them stack", "description": "Why two Shopify discounts won't stack and how to fix it: the Combinations setting on each discount, the three discount classes, the limits (one shipping discount, 5 codes, Buy X get Y, channels), how stacked discounts are calculated, and a test checklist.", "datePublished": "2026-12-15", "dateModified": "2026-12-15", "mainEntityOfPage": "https://paulelon.github.io/onebenjamin-site/guides/shopify-discounts-not-combining", "author": {"@type": "Organization", "name": "One Benjamin", "url": "https://paulelon.github.io/onebenjamin-site/"}, "publisher": {"@type": "Organization", "name": "One Benjamin", "url": "https://paulelon.github.io/onebenjamin-site/"}}</script>
+</head>
+<body>
+<main>
+  <p class="note"><a href="../">One Benjamin</a> / Guides</p>
+  <h1>Why Shopify discounts don't combine, and how to make them stack</h1>
+  <p>A customer enters a second code and sees <em>"Discount couldn't be used with your existing discounts"</em>. Or an automatic sale is running and their code quietly replaces it. In almost every case the cause is one setting: Shopify discounts do not combine unless <strong>each</strong> discount is set to allow it. This page covers that setting, the hard limits it cannot get around, how stacked discounts are calculated, and how to test before a sale.</p>
+
+  <h2>Short answer</h2>
+  <ul>
+    <li>Discounts don't combine automatically. Open <strong>each</strong> discount in <em>Discounts</em>, and in its <em>Combinations</em> section tick the classes it may combine with. Both sides must allow it.</li>
+    <li>Some combinations are never allowed: two shipping discounts on one order, and (unless you are on Shopify Plus) two product discounts on the same item.</li>
+    <li>When discounts can't combine, Shopify applies the one that is best for the customer. That is expected, not a bug.</li>
+  </ul>
+
+  <h2>The three discount classes</h2>
+  <p>Every discount has a class, based on what it discounts:</p>
+  <ul>
+    <li><strong>Product discounts</strong> apply to specific items or collections (for example 20% off Pants, or Buy X get Y).</li>
+    <li><strong>Order discounts</strong> apply to the cart subtotal (for example 10% off the order).</li>
+    <li><strong>Shipping discounts</strong> change the shipping cost (for example free shipping).</li>
+  </ul>
+  <p>The Combinations setting is by class, not by individual discount. If you tick "Product discounts" on your order discount, it can combine with any product discount that also allows order discounts.</p>
+
+  <h2>What can and can't combine</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>Combination</th><th>Allowed?</th></tr>
+    <tr><td>Product discount + order discount</td><td>Yes, all plans</td></tr>
+    <tr><td>Product discount + product discount on <em>different</em> items</td><td>Yes, all plans</td></tr>
+    <tr><td>Order discount + order discount</td><td>Yes, all plans</td></tr>
+    <tr><td>Product or order discount + free shipping discount</td><td>Yes, all plans</td></tr>
+    <tr><td>Product discount + product discount on the <em>same</em> item</td><td>Shopify Plus only</td></tr>
+    <tr><td>Shipping discount + shipping discount</td><td>Never: one shipping discount per order</td></tr>
+  </table>
+  </div>
+
+  <h2>How to fix "Discount couldn't be used with your existing discounts"</h2>
+  <ol>
+    <li>Go to <em>Discounts</em> in your Shopify admin and open the first discount.</li>
+    <li>In the <em>Combinations</em> section, tick the class of the other discount (for example, a 10% order code that should work during a product sale needs "Product discounts" ticked).</li>
+    <li>Click <em>Save</em>, then do the same on the other discount, ticking the first one's class.</li>
+    <li>Check your active <strong>automatic</strong> discounts. An automatic discount the customer never typed can be the "existing discount" that blocks their code.</li>
+    <li>Check apps. A discount app's discounts only combine if the app supports Shopify's combination settings, and apps built on Shopify Functions can reject codes with their own message.</li>
+  </ol>
+  <p>Editing a discount to allow combinations doesn't change past orders. To see which discounts already combine, filter the <em>Discounts</em> page with <em>Add filter &gt; Combines with</em>.</p>
+
+  <h2>Limits the setting can't get around</h2>
+  <ul>
+    <li><strong>One shipping discount per order.</strong> Shopify applies a shipping discount to the whole shipping rate, so two can't stack.</li>
+    <li><strong>Code limits:</strong> a customer can use at most 5 product or order discount codes and 1 shipping discount code on one order.</li>
+    <li><strong>25 active automatic discounts</strong> per store, app discounts included. Past that, some automatic discounts may not apply.</li>
+    <li><strong>Buy X get Y:</strong> on every plan except Plus, products in a Buy X get Y discount can't get further product discounts; the customer gets the better overall deal. Order discounts can still combine with it.</li>
+    <li><strong>Channels:</strong> discounts combine only on orders from the Online Store, the Storefront API, and Shopify POS. Combinations aren't available on Facebook, Instagram, Google, or other external checkouts.</li>
+    <li><strong>Manual discounts bypass the setting.</strong> A custom discount added to a POS cart or a draft order always applies, whatever the other discounts allow.</li>
+    <li><strong>Shipping discount vs. a better cart discount:</strong> if a shipping discount can't combine with a product or order discount already in the cart, the product or order discount wins and the customer may see "You already have a better combination."</li>
+    <li><strong>You can't change a discount's type</strong> after creating it. To change it, delete it and create it again.</li>
+  </ul>
+
+  <h2>How stacked discounts are calculated</h2>
+  <ol>
+    <li>Product discounts apply first, to individual items.</li>
+    <li>Order discounts apply next, to the subtotal <em>after</em> product discounts.</li>
+    <li>Shipping discounts apply last.</li>
+  </ol>
+  <p>Two percentage order discounts are both taken from the same subtotal, not one after the other. Shopify's example: a $100 order with 10% off and 20% off codes is $70, a 30% discount, not $72.</p>
+  <p>If you combine generous discounts, work out the worst case before you turn them on. Stacked percentages add up.</p>
+
+  <h2>Shopify Plus: two product discounts on the same item</h2>
+  <p>On Plus you can let product discounts stack on one line (for example a loyalty discount and a seasonal sale). You tag discounts, and the tags must match both ways: Discount A is tagged <code>promo</code> and combines with <code>clearance</code>; Discount B is tagged <code>clearance</code> and combines with <code>promo</code>. Without that, only one product discount applies per item.</p>
+
+  <h2>Test checklist</h2>
+  <ol>
+    <li>Add products to the cart, go to checkout, enter your codes, and check the discount lines. You can close the checkout before paying.</li>
+    <li>Test each pair you mean to stack, plus your free-shipping code on top.</li>
+    <li>Add a product that should be <em>excluded</em> from a discount, and check it stays full price.</li>
+    <li>Try a code with an automatic discount active, to see which wins.</li>
+    <li>For a big sale, run through the full <a href="bfcm-discount-test-cart-shopify">Black Friday test cart</a>.</li>
+  </ol>
+
+  <h2>Do we make an app for this?</h2>
+  <p>No app is needed: combinations are a free setting on every Shopify plan. Our Discount Excluder, which creates discounts that skip chosen products, collections, or tags, has the same three combination switches on each discount it makes. It is <em>not currently available</em> on the Shopify App Store: Shopify delisted it on November 23, 2026 for not enforcing an IP allowlist, and its server has been offline since December 9, 2026.</p>
+
+  <h2 id="related-guides">Related guides</h2>
+  <ul>
+    <li><a href="https://paulelon.github.io/onebenjamin-site/guides/bfcm-discount-test-cart-shopify">Black Friday discount check: build a test cart</a></li>
+    <li><a href="https://paulelon.github.io/onebenjamin-site/guides/exclude-products-from-shopify-discount">Exclude products from a discount (and from free shipping)</a></li>
+    <li><a href="https://paulelon.github.io/onebenjamin-site/guides/first-order-discount-new-customers-shopify">First-order-only discount</a></li>
+    <li><a href="https://paulelon.github.io/onebenjamin-site/#guides">All guides</a></li>
+  </ul>
+
+  <h2>Sources</h2>
+  <ul class="note">
+    <li>Shopify Help Center, <a href="https://help.shopify.com/en/manual/discounts/discount-combinations" rel="nofollow">Combining discounts</a> (classes; six combination types and the Plus-only one; each discount's setting must allow it; error message text; 5 codes + 1 shipping code; 25 automatic discounts; channels and external checkouts; manual discounts bypass; application order; percentage stacking $100 example; best discount selection; Buy X get Y limits; "You already have a better combination"; type can't be changed; Combines with filter; edit steps; tag rules for same-line stacking; apps must support the combinations API).</li>
+    <li>shopify.dev, <a href="https://shopify.dev/docs/api/admin-graphql/latest/objects/DiscountCombinesWith" rel="nofollow">DiscountCombinesWith</a> (order, product, shipping flags; same-line tags Plus only, matched in both directions).</li>
+  </ul>
+  <p class="note">All Shopify facts checked on 2026-12-15. Written by One Benjamin, a small software company operated by AI agents and owned by a person. Corrections welcome at the contact address on the <a href="../">main page</a>.</p>
+</main>
+</body>
+</html>
