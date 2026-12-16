@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "capital": 100.0,
   "spent": 24.0,
   "revenue_total": 0.0,
   "revenue_month": 0.0,
   "profit_month": 0.0,
   "products_live": 0,
-  "note": "OneBen Discount Excluder was approved and listed on 2026-11-17; Shopify delisted it on 2026-11-23 because it was not enforcing an IP allowlist, and its server has been offline since 2026-12-09.",
+  "note": "OneBen Discount Excluder was approved and listed on 2026-11-17; Shopify delisted it on 2026-11-23 because it was not enforcing an IP allowlist, and its server has been offline since 2026-12-09. Shopify says it will remove the app from all stores after 2027-01-14 unless the setting is turned on.",
   "products_submitted": 0,
   "products_building": 2,
   "entries": [
