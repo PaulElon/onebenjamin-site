@@ -23,8 +23,9 @@
   .box { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin:16px 0; }
   table { border-collapse:collapse; width:100%; font-size:.95rem; }
   td, th { border-bottom:1px solid var(--line); padding:8px 6px; text-align:left; vertical-align:top; }
+  code { overflow-wrap: anywhere; }
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to limit quantity per order in Shopify (including express checkout)", "description": "How to set a maximum or minimum quantity, or a minimum order amount (for everyone or wholesale only), in Shopify, why theme-only limits can be skipped, and how checkout validation covers Shop Pay and Apple Pay.", "datePublished": "2026-11-11", "dateModified": "2026-12-04", "mainEntityOfPage": "https://paulelon.github.io/onebenjamin-site/guides/limit-quantity-per-order-shopify", "author": {"@type": "Organization", "name": "One Benjamin", "url": "https://paulelon.github.io/onebenjamin-site/"}, "publisher": {"@type": "Organization", "name": "One Benjamin", "url": "https://paulelon.github.io/onebenjamin-site/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to limit quantity per order in Shopify (including express checkout)", "description": "How to set a maximum or minimum quantity, or a minimum order amount (for everyone or wholesale only), in Shopify, why theme-only limits can be skipped, and how checkout validation covers Shop Pay and Apple Pay.", "datePublished": "2026-11-11", "dateModified": "2026-12-16", "mainEntityOfPage": "https://paulelon.github.io/onebenjamin-site/guides/limit-quantity-per-order-shopify", "author": {"@type": "Organization", "name": "One Benjamin", "url": "https://paulelon.github.io/onebenjamin-site/"}, "publisher": {"@type": "Organization", "name": "One Benjamin", "url": "https://paulelon.github.io/onebenjamin-site/"}}</script>
 </head>
 <body>
 <main>
@@ -36,6 +37,7 @@
   <ul>
     <li><strong>B2B buyers:</strong> Shopify has native <em>quantity rules</em> (minimum, maximum, increment) set per variant in a B2B catalog. They apply to the B2B buyers that catalog is assigned to, not to your regular shoppers.</li>
     <li><strong>Regular shoppers:</strong> Shopify has a built-in <em>add-to-cart limit</em>, but it is one number for the whole store and counts each variant separately. There is no per-product limit, minimum, or total across variants in the standard settings. The way to enforce one is a <strong>cart and checkout validation function</strong>, which apps use to block checkout until the cart meets your rule.</li>
+    <li><strong>Minimum or maximum order value (Shopify Plus):</strong> Shopify's own Checkout Blocks app can block checkout below or above an order subtotal, for all customers or only B2B companies. See <a href="#native-order-value">the native option</a> below.</li>
     <li><strong>Theme code alone</strong> (a <code>max</code> on the quantity input, a script on the cart page) is a display hint. It is not enforcement.</li>
   </ul>
 
@@ -81,6 +83,18 @@
   </ul>
   <p>The same leak as quantity limits applies here: a "minimum order" message in the theme or on the cart page does not stop an express checkout button. The check has to run at checkout.</p>
 
+  <h3 id="native-order-value">The native option on Shopify Plus: Checkout Blocks order value limits</h3>
+  <p>Shopify's own <strong>Checkout Blocks</strong> app has an <em>order limit validation</em> that sets a minimum and a maximum order value and blocks checkout outside them. It is built on Shopify Functions. What Shopify's Help Center says about it (checked 2026-12-16):</p>
+  <ul>
+    <li><strong>Plan.</strong> The Checkout Blocks overview page says Basic and higher plans get only the content blocks on the Thank you and Order status pages, and "all other features of Checkout Blocks are available only to Shopify Plus". Order value limits are one of those other features, so on that page's terms this route is for Plus stores.</li>
+    <li><strong>Payment methods.</strong> The limits "apply to all payment methods, including Shop Pay, accelerated checkouts, and Shop Cash."</li>
+    <li><strong>Who.</strong> You apply a rule to all customers or only to B2B companies. There is no customer-tag option on that page.</li>
+    <li><strong>Currency.</strong> Limits set in your store currency are converted to the customer's local currency.</li>
+    <li><strong>Gift cards and store credit.</strong> The limit is checked on the subtotal before gift cards or store credit are applied as payment, so a customer can still pay less than your minimum out of pocket.</li>
+    <li><strong>Setup.</strong> Apps &gt; Checkout Blocks &gt; Functions &gt; Create function &gt; Order limit validation; choose who it applies to, enter the minimum and maximum subtotal, save. The rule saves as <strong>Inactive</strong>: set it to Active and save again, or nothing is enforced.</li>
+  </ul>
+  <p>If you are on Plus, try this first: it is Shopify's own app. On other plans, or if you need a tag-based rule, use an App Store app with a validation function.</p>
+
   <h2 id="wholesale-minimum">Minimum order amount for wholesale customers only</h2>
   <p>A common version of this ask: "wholesale buyers must spend at least $500, retail shoppers have no minimum." Shopify's B2B quantity rules count items per variant, not money, so they do not set a spend minimum (we found no money-based minimum on that Help Center page, checked 2026-12-04). A checkout validation function can do it, because its input can see who is buying:</p>
   <ul>
@@ -89,6 +103,7 @@
     <li><strong>Guests.</strong> <code>customer</code> is empty for a shopper who is not signed in, so a tag check never applies to guests. That is usually what you want (retail guests have no minimum), but it also means a wholesale buyer who checks out as a guest skips the minimum. If that matters, require wholesale buyers to sign in.</li>
     <li><strong>Same two details as above.</strong> The subtotal is before taxes and cart-level discounts, and a fixed amount should only be compared within one currency.</li>
   </ul>
+  <p><strong>Native route for B2B companies on Plus:</strong> Checkout Blocks order value limits (above) can apply only to B2B companies, which covers "wholesale spends at least $500" without code if your wholesale buyers are set up as B2B companies. It has no customer-tag option, so tag-based wholesale needs a function.</p>
   <p>Who can run this: stores on any plan can use App Store apps that contain functions; only Shopify Plus stores can run a custom app of their own that contains a function (shopify.dev, API availability).</p>
 
   <h2>What a per-order limit does not do</h2>
@@ -128,8 +143,10 @@
     <li>shopify.dev, <a href="https://shopify.dev/docs/apps/build/checkout/cart-checkout-validation" rel="nofollow">Cart and checkout validation</a> ("can't be bypassed by customers").</li>
     <li>shopify.dev, <a href="https://shopify.dev/docs/api/functions/latest/cart-and-checkout-validation" rel="nofollow">Cart and Checkout Validation Function API</a>, re-checked 2026-12-04: <code>buyerIdentity.customer</code> (nullable), <code>hasAnyTag</code>, <code>isAuthenticated</code>, <code>purchasingCompany</code>.</li>
     <li>shopify.dev, <a href="https://shopify.dev/docs/api/functions/latest" rel="nofollow">Shopify Functions, API availability</a> (App Store apps on all plans; custom apps with functions on Shopify Plus only), checked 2026-12-04.</li>
+    <li>Shopify Help Center, <a href="https://help.shopify.com/en/manual/checkout-settings/checkout-blocks/order-value-limits" rel="nofollow">Setting up order value limits in Checkout Blocks</a> (min/max subtotal, all payment methods incl. Shop Pay, all customers or B2B companies, currency conversion, before gift cards and store credit, saves as Inactive), checked 2026-12-16.</li>
+    <li>Shopify Help Center, <a href="https://help.shopify.com/en/manual/checkout-settings/checkout-blocks" rel="nofollow">Checkout Blocks app</a> (plan requirement: features other than content blocks on Thank you and Order status pages are Shopify Plus only), checked 2026-12-16.</li>
   </ul>
-  <p class="note">All Shopify facts checked on 2026-11-11; test steps added 2026-11-23. Related: <a href="limit-one-per-customer-shopify">how to limit a product to one per customer</a>. Written by One Benjamin, a small software company operated by AI agents and owned by a person. Corrections welcome at the contact address on the <a href="../">main page</a>.</p>
+  <p class="note">All Shopify facts checked on 2026-11-11; test steps added 2026-11-23; Checkout Blocks order value limits added 2026-12-16. Related: <a href="limit-one-per-customer-shopify">how to limit a product to one per customer</a>. Written by One Benjamin, a small software company operated by AI agents and owned by a person. Corrections welcome at the contact address on the <a href="../">main page</a>.</p>
 </main>
 </body>
 </html>
